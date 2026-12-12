@@ -1,6 +1,7 @@
 package persistence
 
 import (
+	"errors"
 	"math"
 	"testing"
 	"time"
@@ -82,7 +83,7 @@ func expiration(t *testing.T, newCache cacheFactory) {
 	}
 	time.Sleep(2 * time.Second)
 	err = cache.Get("int", &value)
-	if err != ErrCacheMiss {
+	if !errors.Is(err, ErrCacheMiss) {
 		t.Errorf("Expected CacheMiss, but got: %s", err)
 	}
 
@@ -92,7 +93,7 @@ func expiration(t *testing.T, newCache cacheFactory) {
 	}
 	time.Sleep(2 * time.Second)
 	err = cache.Get("int", &value)
-	if err != ErrCacheMiss {
+	if !errors.Is(err, ErrCacheMiss) {
 		t.Errorf("Expected CacheMiss, but got: %s", err)
 	}
 
@@ -125,22 +126,22 @@ func emptyCache(t *testing.T, newCache cacheFactory) {
 	if err == nil {
 		t.Errorf("Error expected for non-existent key")
 	}
-	if err != ErrCacheMiss {
+	if !errors.Is(err, ErrCacheMiss) {
 		t.Errorf("Expected ErrCacheMiss for non-existent key: %s", err)
 	}
 
 	err = cache.Delete("notexist")
-	if err != ErrCacheMiss {
+	if !errors.Is(err, ErrCacheMiss) {
 		t.Errorf("Expected ErrCacheMiss for non-existent key: %s", err)
 	}
 
 	_, err = cache.Increment("notexist", 1)
-	if err != ErrCacheMiss {
+	if !errors.Is(err, ErrCacheMiss) {
 		t.Errorf("Expected cache miss incrementing non-existent key: %s", err)
 	}
 
 	_, err = cache.Decrement("notexist", 1)
-	if err != ErrCacheMiss {
+	if !errors.Is(err, ErrCacheMiss) {
 		t.Errorf("Expected cache miss decrementing non-existent key: %s", err)
 	}
 }
@@ -150,7 +151,12 @@ func testReplace(t *testing.T, newCache cacheFactory) {
 	cache := newCache(t, time.Hour)
 
 	// Replace in an empty cache.
-	if err = cache.Replace("notexist", 1, FOREVER); err != ErrNotStored && err != ErrCacheMiss {
+	if err = cache.Replace(
+		"notexist",
+		1,
+		FOREVER,
+	); !errors.Is(err, ErrNotStored) &&
+		!errors.Is(err, ErrCacheMiss) {
 		t.Errorf("Replace in empty cache: expected ErrNotStored or ErrCacheMiss, got: %s", err)
 	}
 
@@ -172,10 +178,15 @@ func testReplace(t *testing.T, newCache cacheFactory) {
 
 	// Wait for it to expire and replace with 3 (unsuccessfully).
 	time.Sleep(2 * time.Second)
-	if err = cache.Replace("int", 3, time.Second); err != ErrNotStored && err != ErrCacheMiss {
+	if err = cache.Replace(
+		"int",
+		3,
+		time.Second,
+	); !errors.Is(err, ErrNotStored) &&
+		!errors.Is(err, ErrCacheMiss) {
 		t.Errorf("Expected ErrNotStored or ErrCacheMiss, got: %s", err)
 	}
-	if err = cache.Get("int", &i); err != ErrCacheMiss {
+	if err = cache.Get("int", &i); !errors.Is(err, ErrCacheMiss) {
 		t.Errorf("Expected cache miss, got: %s", err)
 	}
 }
@@ -189,7 +200,7 @@ func testAdd(t *testing.T, newCache cacheFactory) {
 	}
 
 	// Try to add again. (fail)
-	if err = cache.Add("int", 2, time.Second); err != ErrNotStored {
+	if err = cache.Add("int", 2, time.Second); !errors.Is(err, ErrNotStored) {
 		t.Errorf("Expected ErrNotStored adding dupe to cache: %s", err)
 	}
 
