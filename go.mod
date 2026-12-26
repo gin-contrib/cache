@@ -5,7 +5,7 @@ go 1.26.10
 require (
 	github.com/bradfitz/gomemcache v0.0.0-20260422231931-4d751bb6e37c
 	github.com/cespare/xxhash/v2 v2.3.0
-	github.com/gin-gonic/gin v1.12.0
+	github.com/gin-gonic/gin v1.13.0
 	github.com/gomodule/redigo v1.9.3
 	github.com/memcachier/mc/v3 v3.0.3
 	github.com/robfig/go-cache v0.0.0-20130306151617-9fc39e0dbf62
